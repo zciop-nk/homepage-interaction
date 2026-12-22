@@ -8,7 +8,7 @@ function make(el,x,y,r){el.style.left=x+'%';el.style.top=y+'%';el.dataset.r=r;el
 el.onpointerdown=e=>{sel=el;document.querySelectorAll('.sel').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');const sx=e.clientX-el.offsetLeft,sy=e.clientY-el.offsetTop;
 const mv=ev=>{el.style.left=(ev.clientX-sx)+'px';el.style.top=(ev.clientY-sy)+'px'};const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
 addEventListener('pointermove',mv);addEventListener('pointerup',up)}}
-for(let i=0;i<3;i++){const im=document.createElement('img');im.src='assets/main.webp';im.className='scrap';im.style.objectFit='cover';im.style.height='52%';im.style.objectPosition=`${i*50}% 50%`;make(im,6+i*26,10+i*12,-6+i*6)}
+const cov=document.createElement('img');cov.src='assets/cover.webp';cov.className='scrap';cov.style.height='78%';cov.style.objectFit='cover';make(cov,30,6,-2);for(let i=0;i<3;i++){const im=document.createElement('img');im.src='assets/main.webp';im.className='scrap';im.style.objectFit='cover';im.style.height='52%';im.style.objectPosition=`${i*50}% 50%`;make(im,6+i*26,10+i*12,-6+i*6)}
 [['same',62,8,3],['NONO',14,72,-4],['Season\u2019s Greetings 12.25',58,74,2]].forEach(([t,x,y,r])=>{const d=document.createElement('div');d.className='tag';d.textContent=t;make(d,x,y,r)});
 function act(fn){if(sel)fn(sel)}
 rotL.onclick=()=>act(el=>{el.dataset.r=+el.dataset.r-8;el.style.transform=`rotate(${el.dataset.r}deg)`});

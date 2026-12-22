@@ -10,7 +10,7 @@ const menus=[
 ['HOT DRINKS','#c9a227','ESPRESSO / FLAT WHITE<br>JASMINE / YUJA TEA'],
 ['DESSERT MENU','#ff8fc7','STRAWBERRY JUICE 7.5<br>SEOUL DESSERT CLUB']];
 const book=document.getElementById('book'),thumbs=document.getElementById('thumbs');let cur=0,ry=-18,drag=null;
-menus.forEach(([n,c],i)=>{const p=document.createElement('div');p.className='page';p.style.background=c;p.innerHTML=`<div><p>SEOUL DESSERT CLUB</p><h2>${n}</h2></div>`;p.onclick=()=>show((cur+1)%menus.length);book.appendChild(p);
+menus.forEach(([n,c],i)=>{const p=document.createElement('div');p.className='page';p.style.background=c;p.innerHTML=n==='DESSERT MENU'?'<img src="assets/dessert.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':`<div><p>SEOUL DESSERT CLUB</p><h2>${n}</h2></div>`;p.onclick=()=>show((cur+1)%menus.length);book.appendChild(p);
 const t=document.createElement('button');t.style.background=c;t.textContent=n.split(' ')[0];t.onclick=()=>show(i);thumbs.appendChild(t)});
 function show(i){cur=i;[...book.children].forEach((p,j)=>{p.style.transform=`rotateY(${(j-i)*14}deg) translateZ(${-Math.abs(j-i)*26}px)`;p.style.zIndex=10-Math.abs(j-i)});
 document.getElementById('title').innerHTML=menus[i][0].replace(' ','<br>');document.getElementById('desc').innerHTML=menus[i][2];render()}

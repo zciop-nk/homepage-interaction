@@ -2,7 +2,7 @@
 <nav><span>▣ PAPER PEEPSHOW</span><span>PINK GARDEN</span></nav>
 <div class="stage" id="stage"><div class="scene" id="scene"></div></div>
 <div class="controls"><span>접기</span><input type="range" id="spread" min="0" max="100" value="100"><span>펼치기</span>
-<button data-view="-24">사선</button><button data-view="0">정면</button><button data-view="24">반대쪽</button></div>
+<button id="design">디자인 바꾸기</button><button data-view="-24">사선</button><button data-view="0">정면</button><button data-view="24">반대쪽</button></div>
 <p class="cap">드래그해 돌려보기 · 스크롤로 확대 · 다섯 겹 사이, 분홍빛 정원</p>
 <script>
 const scene=document.getElementById('scene');const N=5;const layers=[];
@@ -15,5 +15,5 @@ addEventListener('pointermove',e=>{if(drag===null)return;ry+=(e.clientX-drag)*.3
 stage.onwheel=e=>{e.preventDefault();scale=Math.min(1.6,Math.max(.6,scale-e.deltaY*.001));render()};
 document.getElementById('spread').oninput=e=>{const v=e.target.value/100;layers.forEach((d,i)=>{const s=1-i*.09;d.style.transform=`translateZ(${-i*46*v}px) scale(${s})`})};
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ry=+b.dataset.view;render()});
-render();
+let winter=false;document.getElementById('design').onclick=()=>{winter=!winter;document.querySelectorAll('.layer img').forEach(im=>im.src=winter?'assets/winter.webp':'assets/main.webp')};render();
 </script></body></html>
