@@ -11,9 +11,9 @@ nav em{font-family:Georgia,serif;font-size:17px;letter-spacing:0}
 .bag{position:relative;overflow:hidden;background:#fdf0f6;cursor:pointer}
 .bag img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.8,.2,1),opacity .8s}
 .bag .alt{opacity:0}.bag.open .alt{opacity:1}.bag.open .main{transform:scale(1.1)}
-.zip{position:absolute;left:50%;top:6%;bottom:6%;width:2px;background:repeating-linear-gradient(#fff 0 7px,transparent 7px 14px);transition:opacity .5s;z-index:2}
+.zip{position:absolute;left:50%;top:6%;bottom:6%;width:3px;background:repeating-linear-gradient(#111 0 8px,#fff 8px 16px);transition:opacity .5s;z-index:2;border-radius:2px}
 .bag.open .zip{opacity:0}
-.view{position:absolute;bottom:24px;right:24px;z-index:3;background:#fff;border:1px solid #111;border-radius:50%;width:78px;height:78px;font-family:Georgia,serif;font-style:italic;font-size:15px;cursor:pointer}
+.view{color:#111;position:absolute;bottom:24px;right:24px;z-index:3;background:#fff;border:1px solid #111;border-radius:50%;width:78px;height:78px;font-family:Georgia,serif;font-style:italic;font-size:15px;cursor:pointer}
 .view:hover{background:#ff5fa2;color:#fff;border-color:#ff5fa2}
 .strip{display:grid;grid-template-columns:1.4fr 1fr;border-top:1px solid #111}
 .strip img{width:100%;height:78vh;object-fit:cover;display:block}
@@ -43,6 +43,7 @@ footer{padding:48px 4vw;display:flex;justify-content:space-between;font-size:11p
 <div class="row"><b>Press</b><span>Shirts, trousers, dresses — a crease you could set type by.</span><i>FROM ₩4,000</i></div>
 <div class="row"><b>Repair</b><span>Buttons, hems, seams — mended invisibly, returned in 3 days.</span><i>FROM ₩8,000</i></div>
 </div>
-<footer><span>HEMLETTER</span><span>WARDROBE CARE</span><span>SEOUL</span></footer>
+<section class="strip"><div class="txt"><p class="kicker">신청하기</p><h2>맡기고,<br>받아보세요.</h2><p>성수동 매장에서 접수하거나, 픽업을 신청하면 핑크 가먼트백에 담아 돌려드립니다. 영업시간 10:00–20:00, 일요일 휴무.</p><p><a href="#" style="color:#111;border:1px solid #111;border-radius:999px;padding:12px 28px;text-decoration:none;display:inline-block">픽업 신청</a></p></div><img src="assets/box.webp" alt="Hemletter box"></section>
+<footer><span>HEMLETTER</span><span>WARDROBE CARE — SEOUL</span><span>PAGE 01</span></footer>
 <script>const bag=document.getElementById('bag');bag.onclick=()=>bag.classList.toggle('open');</script>
 </body></html>
