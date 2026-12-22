@@ -1,6 +1,43 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HEMLETTER — Wardrobe Care</title><style>*{box-sizing:border-box}body{margin:0;font-family:Helvetica,Arial,sans-serif;background:#fff;color:#111;word-break:keep-all}nav{display:flex;justify-content:space-between;padding:18px 4vw;border-bottom:1px solid #111;font-size:12px;letter-spacing:.15em}nav em{font-family:Georgia,serif;font-size:16px;letter-spacing:0}.hero{display:grid;grid-template-columns:1fr 1fr;min-height:88vh}.copy{padding:8vh 4vw;display:flex;flex-direction:column;justify-content:flex-end}.copy h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(48px,7vw,110px);margin:0;line-height:.95}.copy p{max-width:320px;line-height:1.6}.bag{position:relative;overflow:hidden;background:#fdf2f7}.bag img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}.bag:hover img,.bag.open img{transform:scale(1.12) translateY(-2%)}.zip{position:absolute;left:50%;top:8%;bottom:8%;width:2px;background:repeating-linear-gradient(#fff 0 6px,transparent 6px 12px);opacity:.9;transition:opacity .6s}.bag.open .zip{opacity:0}.hint{position:absolute;bottom:20px;right:20px;background:#fff;border:1px solid #111;border-radius:50%;width:72px;height:72px;display:grid;place-items:center;font-family:Georgia,serif;font-style:italic;cursor:pointer}.rows{border-top:1px solid #111}.row{display:flex;justify-content:space-between;padding:20px 4vw;border-bottom:1px solid #111;font-size:13px;letter-spacing:.1em}@media(max-width:700px){.hero{grid-template-columns:1fr}.bag{min-height:60vh}}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HEMLETTER — Wardrobe Care</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Helvetica,Arial,sans-serif;background:#fff;color:#111;word-break:keep-all}
+nav{position:sticky;top:0;background:#fff;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:16px 4vw;border-bottom:1px solid #111;font-size:11px;letter-spacing:.2em}
+nav em{font-family:Georgia,serif;font-size:17px;letter-spacing:0}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;min-height:92vh}
+.copy{padding:7vh 4vw;display:flex;flex-direction:column;justify-content:space-between}
+.kicker{font-size:11px;letter-spacing:.3em}
+.copy h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(64px,9vw,150px);line-height:.92;margin:24px 0}
+.copy .lede{font-family:Georgia,serif;font-style:italic;font-size:clamp(19px,2.2vw,28px);max-width:420px;line-height:1.45}
+.meta{display:flex;gap:40px;font-size:11px;letter-spacing:.15em;border-top:1px solid #111;padding-top:16px}
+.bag{position:relative;overflow:hidden;background:#fdf0f6;cursor:pointer}
+.bag img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.4s cubic-bezier(.2,.8,.2,1),opacity .8s}
+.bag .alt{opacity:0}.bag.open .alt{opacity:1}.bag.open .main{transform:scale(1.1)}
+.zip{position:absolute;left:50%;top:6%;bottom:6%;width:2px;background:repeating-linear-gradient(#fff 0 7px,transparent 7px 14px);transition:opacity .5s;z-index:2}
+.bag.open .zip{opacity:0}
+.view{position:absolute;bottom:24px;right:24px;z-index:3;background:#fff;border:1px solid #111;border-radius:50%;width:78px;height:78px;font-family:Georgia,serif;font-style:italic;font-size:15px;cursor:pointer}
+.view:hover{background:#ff5fa2;color:#fff;border-color:#ff5fa2}
+.strip{display:grid;grid-template-columns:1.4fr 1fr;border-top:1px solid #111}
+.strip img{width:100%;height:78vh;object-fit:cover;display:block}
+.strip .txt{padding:8vh 4vw;display:flex;flex-direction:column;justify-content:center}
+.strip h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(38px,5vw,72px);margin:0 0 16px;line-height:1}
+.strip p{line-height:1.8;color:#444;max-width:380px}
+.rows{border-top:1px solid #111}
+.row{display:grid;grid-template-columns:1fr 2fr auto;gap:24px;padding:26px 4vw;border-bottom:1px solid #111;align-items:baseline;transition:background .3s}
+.row:hover{background:#fdf0f6}.row b{font-family:Georgia,serif;font-weight:400;font-size:30px}.row span{font-size:13px;color:#555}.row i{font-style:normal;font-size:12px;letter-spacing:.15em}
+footer{padding:48px 4vw;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.25em}
+@media(max-width:760px){.hero,.strip{grid-template-columns:1fr}.bag{min-height:64vh}.strip img{height:52vh}}
+</style></head><body>
 <nav><span>HEMLETTER</span><em>Wardrobe Care</em><span>Wash&nbsp;&nbsp;Press&nbsp;&nbsp;Repair</span></nav>
-<section class="hero"><div class="copy"><p style="font-size:11px;letter-spacing:.25em">A LITTLE CARE, A LONGER STORY</p><h1>Garment<br>Bag</h1><p>Washing, pressing and repair for the clothes you keep wearing. By the editors of Hemletter.</p></div>
-<div class="bag" id="bag"><img src="assets/main.webp" alt="Pink garment bag"><div class="zip"></div><button class="hint" id="zipBtn">View</button></div></section>
-<div class="rows"><div class="row"><span>WASH</span><span>Delicates, knitwear, silk</span><span>from ₩6,000</span></div><div class="row"><span>PRESS</span><span>Shirts, trousers, dresses</span><span>from ₩4,000</span></div><div class="row"><span>REPAIR</span><span>Buttons, hems, seams</span><span>from ₩8,000</span></div></div>
-<script>const bag=document.getElementById('bag');document.getElementById('zipBtn').onclick=e=>{e.stopPropagation();bag.classList.toggle('open')};bag.onclick=()=>bag.classList.toggle('open');</script></body></html>
+<section class="hero">
+<div class="copy"><div><p class="kicker">A LITTLE CARE, A LONGER STORY</p><h1>Garment<br>Bag</h1><p class="lede">Washing, pressing and repair for the clothes you keep wearing.</p></div>
+<div class="meta"><span>EST. SEOUL</span><span>BY THE EDITORS</span><span>READY TO WEAR</span></div></div>
+<div class="bag" id="bag"><img class="main" src="assets/main.webp" alt="Pink garment bag"><img class="alt" src="assets/box.webp" alt="Hemletter box and bag"><div class="zip"></div><button class="view">View</button></div>
+</section>
+<section class="strip"><img src="assets/ribbon.webp" alt="Ribbon label detail"><div class="txt"><p class="kicker">BETWEEN WEARS</p><h2>Edited,<br>not just cleaned.</h2><p>Every piece is checked like a page proof — seams, buttons, hems — then returned in the pink bag, pressed and ready for its next appearance.</p></div></section>
+<div class="rows">
+<div class="row"><b>Wash</b><span>Delicates, knitwear, silk — washed by hand, dried flat.</span><i>FROM ₩6,000</i></div>
+<div class="row"><b>Press</b><span>Shirts, trousers, dresses — a crease you could set type by.</span><i>FROM ₩4,000</i></div>
+<div class="row"><b>Repair</b><span>Buttons, hems, seams — mended invisibly, returned in 3 days.</span><i>FROM ₩8,000</i></div>
+</div>
+<footer><span>HEMLETTER</span><span>WARDROBE CARE</span><span>SEOUL</span></footer>
+<script>const bag=document.getElementById('bag');bag.onclick=()=>bag.classList.toggle('open');</script>
+</body></html>
