@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우량다방</title>
+<meta name="claude:search" content="An interactive tea-pouring page for an imagined tea room run like a weather station. Tap a glass and a tea-filled cloud drifts over it and rains until it is full, with the level read in millilitres. Four teas change the weather, colour and rainfall. Flat bright ground with drawn glassware.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 기상청이 찻집을 연다면. 색은 고른 차(--bg, --tea)에서 온다. */
+:root{--bg:#bfe3d2;--ink:#12382f;--tea:#6fae4e;--deep:#3f7f3b}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip;transition:background .7s}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);min-height:100vh;min-height:100svh}
+#sky{display:grid;align-items:end;padding:10px 0 0 10px}
+svg{display:block;width:100%;height:auto;max-height:96svh;overflow:visible}
+svg text{font-family:"IBM Plex Sans KR",sans-serif;font-weight:600;fill:var(--ink)}
+.cup{cursor:pointer}.cup:focus{outline:none}.cup:focus-visible .base{stroke-width:5}
+aside{padding:clamp(20px,3vw,44px);display:flex;flex-direction:column;gap:22px;justify-content:space-between}
+h1{font:400 clamp(44px,5vw,52px)/1 "Black Han Sans","IBM Plex Sans KR",sans-serif;margin:0 0 10px}
+aside p{margin:0;max-width:32ch}
+#teas{display:grid;border-top:2px solid var(--ink)}
+#teas button{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;min-height:56px;padding:6px 0;border:0;border-bottom:2px solid var(--ink);background:none;text-align:left}
+#teas i{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink)}
+#teas b{font-weight:600;font-size:18px}
+#teas button[aria-pressed=true] b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.read{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+#ml{font:400 72px/.85 "Black Han Sans",sans-serif;font-variant-numeric:tabular-nums}
+#ml small{font:600 18px "IBM Plex Sans KR",sans-serif;margin-left:6px}
+#refill{min-height:48px;padding:0 18px;border:0;border-radius:24px;background:var(--ink);color:var(--bg)}
+#say{min-height:3.1em}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);min-height:0}#sky{padding:0}aside{padding-top:8px}.top{order:0}}
+</style></head><body>
+<main>
+<div id="sky"><svg id="s" viewBox="0 0 600 540" role="group" aria-label="차구름과 잔 세 개">
+<defs><clipPath id="cc"><path d="M52 118C14 118 4 66 44 58C44 14 104-6 130 28C160-8 226 8 224 56C268 58 268 118 224 118Z"/></clipPath><clipPath id="v0"><path d="M42 366H178C178 420 156 446 128 448H92C64 446 42 420 42 366Z"/></clipPath><clipPath id="v1"><path d="M246 288H354L344 446Q343 450 338 450H262Q257 450 256 446Z"/></clipPath><clipPath id="v2"><path d="M446 336Q446 320 462 320H518Q534 320 534 336C552 372 552 414 530 448H450C428 414 428 372 446 336Z"/></clipPath></defs>
+<rect y="466" width="600" height="74" fill="var(--tea)" style="transition:fill .7s"/><rect y="466" width="600" height="5" fill="var(--ink)"/>
+<g id="drops"></g>
+<g id="cups"></g>
+<g id="cloud"></g>
+</svg></div>
+<aside><div class="top"><h1>우량다방</h1><p>기상청이 찻집을 연다면. 잔을 누르면 차구름이 떠와서 가득 찰 때까지 내립니다.</p></div>
+<div id="teas"></div>
+<div><div class="read"><div id="ml" aria-live="off"></div><button id="refill">구름 채우기</button></div><p id="say" aria-live="polite" style="margin-top:12px"></p></div></aside>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const TEAS=[
+ {n:'소나기 녹차',t:'70도',bg:'#bfe3d2',ink:'#12382f',tea:'#7db64f',deep:'#4c8f3f',k:'rain',v:92,say:'굵고 짧게 옵니다. 우산 대신 받침을 준비하세요.'},
+ {n:'안개 우롱',t:'90도',bg:'#f3d9a4',ink:'#4a2a12',tea:'#d08a35',deep:'#a5602a',k:'mist',v:46,say:'천천히 내려앉습니다. 바닥이 안 보이면 다 된 겁니다.'},
+ {n:'노을 루이보스',t:'100도',bg:'#f6b3a0',ink:'#5a1426',tea:'#d4472f',deep:'#a02c30',k:'rain',v:66,say:'서쪽부터 붉어집니다. 해가 지기 전에 드세요.'},
+ {n:'첫눈 백차',t:'80도',bg:'#a9c8ee',ink:'#1a2c5e',tea:'#fff3cf',deep:'#ecd9a0',k:'snow',v:38,say:'소리 없이 쌓입니다. 첫 모금은 말없이 드세요.'}];
+const CUPS=[{n:'찻잔',cx:110,top:374,bot:448,max:120},{n:'유리컵',cx:300,top:300,bot:450,max:240},{n:'찻병',cx:490,top:344,bot:450,max:180}];
+const FULL=540;let tea=0,left=FULL,x=300,on=-1,amt=[0,96,0],vis=[0,96,0],mix=[0,0,0],drops=[],raf=0,last=0,wob=0,T=0;
+const wave=(x0,x1,y,b,a,p)=>{let d=`M${x0} ${y+Math.sin(p)*a}`;for(let i=1;i<=12;i++){const q=x0+(x1-x0)*i/12;d+=`L${q.toFixed(1)} ${(y+Math.sin(p+i*.95)*a).toFixed(1)}`}return d+`V${b}H${x0}Z`};
+const glass=['M42 366C42 420 64 446 92 448H128C156 446 178 420 178 366Z','M246 288L256 446Q257 450 262 450H338Q343 450 344 446L354 288Z','M446 336C428 372 428 414 450 448H530C552 414 552 372 534 336Q534 320 518 320H462Q446 320 446 336Z'];
+$('#cups').innerHTML=CUPS.map((c,i)=>`<g class="cup" id="c${i}" tabindex="0" role="button" aria-label="${c.n}, ${c.max}밀리리터">
+${i==0?'<path d="M174 380C214 372 214 426 156 424" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="11"/><path d="M174 380C214 372 214 426 156 424" fill="none" stroke="var(--ink)" stroke-width="2.5"/>':''}
+<path d="${glass[i]}" fill="#fff" fill-opacity=".42"/>
+<g clip-path="url(#v${i})"><path id="b${i}" fill="var(--deep)" style="transition:fill .7s"/><path id="l${i}" fill="var(--tea)" style="transition:fill .7s"/></g>
+<path d="${['M58 376C60 408 70 426 82 436','M260 304L268 432','M452 352C443 376 444 404 454 428'][i]}" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".75"/>
+<path class="base" d="${glass[i]}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+${i==0?'<path d="M34 452H186L172 464H48Z" fill="#fff" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>':i==2?'<path d="M456 319H524" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/>':''}
+<g stroke="var(--ink)" stroke-width="2.5">${[1,2,3].map(k=>{const y=c.bot-(c.bot-c.top)*k/4;return`<path d="M${c.cx-7} ${y}h14"/>`}).join('')}</g>
+<g id="w${i}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0"><path d="M${c.cx-20} ${c.top-22}q-12-14 0-28t0-28"/><path d="M${c.cx+14} ${c.top-22}q-12-14 0-28t0-28"/></g>
+<text x="${c.cx}" y="502" text-anchor="middle" font-size="20">${c.n}</text><text id="m${i}" x="${c.cx}" y="526" text-anchor="middle" font-size="18"></text>
+<rect x="${c.cx-88}" y="270" width="176" height="268" fill="transparent"/></g>`).join('');
+const CP='M52 118C14 118 4 66 44 58C44 14 104-6 130 28C160-8 226 8 224 56C268 58 268 118 224 118Z';
+$('#cloud').innerHTML=`<path d="${CP}" fill="#fff" fill-opacity=".55"/><g clip-path="url(#cc)"><path id="cb" fill="var(--deep)" style="transition:fill .7s"/><path id="cl" fill="var(--tea)" style="transition:fill .7s"/><path d="M60 118C160 128 250 110 244 70L270 130H60Z" fill="#000" opacity=".07"/></g><path d="M66 46C72 26 96 18 112 30M162 26C178 16 198 22 206 40" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".85"/><path d="${CP}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+$('#teas').innerHTML=TEAS.map((t,i)=>`<button data-i="${i}" aria-pressed="${i==0}"><i style="background:${t.tea}"></i><b>${t.n}</b><span>${t.t}</span></button>`).join('');
+const say=s=>$('#say').textContent=s;
+function set(i){const was=tea;tea=i;const t=TEAS[i],r=document.documentElement.style;for(const k of['bg','ink','tea','deep'])r.setProperty('--'+k,t[k]);
+ document.querySelectorAll('#teas button').forEach((b,j)=>b.setAttribute('aria-pressed',j==i));
+ if(was!==i){on=-1;amt=[0,0,0];left=FULL;drops=[]}say(t.say);go()}
+function tap(i){const c=CUPS[i];if(on===i){on=-1;say(`${c.n}에 ${Math.round(amt[i])}ml에서 그쳤습니다.`)}
+ else if(amt[i]>=c.max-.5){on=-1;amt[i]=0;say(`${c.n}을 비웠습니다. 다시 누르면 내립니다.`)}
+ else if(left<=0){say('구름이 말랐습니다. 구름을 채워 주세요.')}
+ else{on=i;say(`${c.n} 쪽으로 구름이 이동합니다.`)}go()}
+CUPS.forEach((c,i)=>{const e=$('#c'+i);e.onclick=()=>tap(i);e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();tap(i)}}});
+document.querySelectorAll('#teas button').forEach(b=>b.onclick=()=>set(+b.dataset.i));
+$('#refill').onclick=()=>{left=FULL;say('구름이 다시 무거워졌습니다.');go()};
+let cloudV=FULL;
+function frame(now){raf=0;const dt=Math.min(.05,(now-last)/1000||.016);last=now;T+=dt;const t=TEAS[tea];
+ const goal=on<0?x:CUPS[on].cx,dx=goal-x;x+=dx*(calm?1:Math.min(1,dt*3.4));
+ const near=on>=0&&Math.abs(goal-x)<12;
+ if(near){const c=CUPS[on],q=Math.min(t.v*dt,c.max-amt[on],left);amt[on]+=q;left-=q;
+  if(!calm)for(let k=0;k<(t.k==='rain'?2:1);k++)if(Math.random()<.75)drops.push({x:x+(Math.random()-.5)*(on==0?104:on==1?78:46),y:150,s:t.k==='rain'?520+Math.random()*120:150+Math.random()*60,c:on,w:Math.random()*6});
+  if(amt[on]>=c.max-.01){say(`${c.n} ${c.max}ml, 맑게 개었습니다. 다시 누르면 비웁니다.`);on=-1}
+  else if(left<=0){on=-1;say('구름이 말랐습니다. 구름을 채워 주세요.')}}
+ cloudV+=(left-cloudV)*Math.min(1,dt*6);
+ let h='';drops=drops.filter(d=>{d.y+=d.s*dt;const c=CUPS[d.c],end=c.bot-(c.bot-c.top)*vis[d.c]/c.max;if(d.y>end)return false;
+  h+=t.k==='rain'?`<path d="M${d.x} ${d.y}v20" stroke="var(--deep)" stroke-width="4.5" stroke-linecap="round"/>`:t.k==='snow'?`<path transform="translate(${d.x+Math.sin(T*3+d.w)*5} ${d.y}) rotate(${T*60+d.w*50})" d="M-6 0H6M-3-5.2L3 5.2M3-5.2L-3 5.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`:`<circle cx="${d.x+Math.sin(T*2+d.w)*7}" cy="${d.y}" r="${3+d.w*.5}" fill="var(--tea)" opacity=".8"/>`;return true});
+ $('#drops').innerHTML=h;
+ let busy=near||Math.abs(dx)>.5||drops.length||Math.abs(left-cloudV)>.5;
+ CUPS.forEach((c,i)=>{vis[i]+=(amt[i]-vis[i])*Math.min(1,dt*7);if(Math.abs(amt[i]-vis[i])>.3)busy=true;
+  const y=c.bot-(c.bot-c.top)*vis[i]/c.max,a=vis[i]<1?0:(on===i&&near?5:1.8);
+  $('#l'+i).setAttribute('d',vis[i]<.6?'':wave(c.cx-90,c.cx+90,y+4,470,a,T*4+i));$('#b'+i).setAttribute('d',vis[i]<.6?'':wave(c.cx-90,c.cx+90,y,470,a,T*3+i+2));
+  $('#m'+i).textContent=`${Math.round(vis[i])} / ${c.max}ml`;const w=$('#w'+i);w.setAttribute('opacity',vis[i]>c.max-2&&t.k!=='snow'?.6+.3*Math.sin(T*2):0);w.setAttribute('transform',`translate(0 ${Math.sin(T*1.6)*4})`)});
+ const cy=128-112*cloudV/FULL+6;$('#cb').setAttribute('d',wave(-10,280,cy,140,3+Math.min(8,Math.abs(dx)*.06),T*2.4));$('#cl').setAttribute('d',wave(-10,280,cy+5,140,3+Math.min(8,Math.abs(dx)*.06),T*3+2));
+ $('#cloud').setAttribute('transform',`translate(${x-138} ${28+Math.sin(T*1.1)*5}) rotate(${Math.max(-5,Math.min(5,-dx*.03))} 138 60)`);
+ $('#ml').innerHTML=`${Math.round(vis.reduce((a,b)=>a+b))}<small>ml 내림</small>`;
+ if(!calm||busy)go()}
+const go=()=>raf||(raf=requestAnimationFrame(frame));
+set(0);left=FULL-96;
+}
+</script></body></html>

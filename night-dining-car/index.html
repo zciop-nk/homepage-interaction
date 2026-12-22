@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>밤차 식당칸 메뉴</title>
+<meta name="claude:search" content="An interactive 3D menu for an imagined railway dining car, bound dos-à-dos: two books share one back board, so both sides are front covers. One side is the night train dinner menu, the other the morning train breakfast menu. Drag to turn, tap to flip pages, enlarge to read. Illustrated covers on a flat coloured ground.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;600&display=swap">
+<style>
+/* 철도청이 식당을 연다면. 한 권 두 표지: 밤차(저녁)와 아침차(아침). */
+:root{--bg:#e2553d;--ink:#2a0f1c;--paper:#fff4e0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;transition:background .7s}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header,footer{position:relative;z-index:3;padding:14px max(4vw,18px)}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+h1{font:400 clamp(26px,3.6vw,42px)/1.05 "Do Hyeon",sans-serif;margin:0}header p{margin:0;font-size:14px}
+#stage{perspective:1700px;touch-action:none;cursor:grab;display:grid;place-items:center}
+#fit,#book,.side{width:300px;height:430px;transform-style:preserve-3d;position:relative}
+#fit{flex:none}
+.side{position:absolute;inset:0}.side.b{transform:rotateY(180deg)}
+.board{position:absolute;inset:0;background:#2a1a3a;border-radius:2px}
+.leaf{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.35,.05,.25,1)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--paper);border-radius:0 3px 3px 0;user-select:none;-webkit-user-select:none}
+.face.k{transform:rotateY(180deg);border-radius:3px 0 0 3px}
+.face svg{display:block;width:100%;height:100%}
+.face::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(40 10 20/.22),transparent 9%);pointer-events:none}.face.k::after{transform:scaleX(-1)}
+.spine{position:absolute;top:0;height:430px;background:#2a1a3a;transform-origin:0 50%}
+.list{padding:26px 24px}
+.list h2{font:400 34px/1 "Do Hyeon",sans-serif;margin:0 0 14px}
+.list dl{margin:0}.list dt{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:16px;border-top:1.5px solid currentColor;padding-top:8px}
+.list dd{margin:0 0 20px;font-size:13px;line-height:1.4}
+#shade{position:absolute;width:560px;height:560px;left:-130px;top:430px;transform-origin:50% 0;transform:rotateX(90deg) translateY(-280px);background:radial-gradient(closest-side,rgb(30 5 20/.45),transparent 76%);pointer-events:none}
+footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+footer button{min-height:46px;padding:0 18px;border:0;border-radius:3px;background:none}
+footer button[aria-pressed=true]{background:var(--ink);color:var(--bg)}footer button:disabled{opacity:.38}
+@media(max-width:560px){header p{display:none}footer{gap:4px}footer button{padding:0 12px}}
+</style></head><body>
+<header><h1>밤차 식당칸</h1><p>끌어서 돌리고, 책장을 눌러 넘기기</p></header>
+<main id="stage"><div id="fit"><div id="book"><div id="shade"></div><div class="side a" id="A"></div><div class="side b" id="B"></div></div></div></main>
+<footer><button id="sa" aria-pressed="true">밤차 저녁</button><button id="sb" aria-pressed="false">첫차 아침</button><button id="prev">이전 장</button><button id="next">다음 장</button><button id="bind" aria-pressed="false">제본 보기</button><button id="big" aria-pressed="false">크게</button></footer>
+<script>
+{
+const $=s=>document.querySelector(s);
+/* ── 표지와 삽화 ── */
+const S=(b,v='0 0 300 430')=>`<svg viewBox="${v}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${b}</svg>`;
+const train=(y,a,b,w)=>`<g transform="translate(0 ${y})"><path d="M-10 0H216C262 0 292 30 296 74H-10Z" fill="${a}"/><path d="M-10 48H292L296 74H-10Z" fill="${b}"/>${[8,58,108,158].map(x=>`<rect x="${x}" y="12" width="38" height="28" rx="5" fill="${w}"/>`).join('')}<path d="M208 12H222C244 14 258 26 264 40H208Z" fill="${w}"/>${[30,76,150,196,250].map(x=>`<circle cx="${x}" cy="78" r="9" fill="#2a1a3a"/><circle cx="${x}" cy="78" r="3.5" fill="${b}"/>`).join('')}<path d="M27 40v-8h12v8M22 40h24" stroke="${a}" stroke-width="2.5" fill="none"/><circle cx="127" cy="26" r="6" fill="${a}"/><path d="M116 40q11-12 22 0" fill="${a}"/></g>`;
+const rail=(y,c)=>`<path d="M0 ${y}H300M0 ${y+12}H300" stroke="${c}" stroke-width="4"/>${[...Array(13)].map((_,i)=>`<path d="M${i*25+6} ${y-3}v19" stroke="${c}" stroke-width="5"/>`).join('')}`;
+const stars=[[34,150],[70,190],[120,146],[250,250],[272,170],[40,240],[160,228],[220,196]].map(([x,y],i)=>`<path transform="translate(${x} ${y}) scale(${.5+i%3*.25})" d="M0-10Q1.3-1.3 10 0Q1.3 1.3 0 10Q-1.3 1.3-10 0Q-1.3-1.3 0-10" fill="#ffd98a"/>`).join('');
+const hill=(y,c,k)=>`<path d="M0 ${y}Q${60+k} ${y-50} 150 ${y-8}T300 ${y-26}V430H0Z" fill="${c}"/>`;
+const night=S(`<rect width="300" height="430" fill="#2b2260"/><circle cx="196" cy="208" r="58" fill="#ffd98a"/><circle cx="176" cy="196" r="9" fill="#efbf68"/><circle cx="212" cy="226" r="13" fill="#efbf68"/><circle cx="214" cy="184" r="6" fill="#efbf68"/>${stars}${hill(300,'#463a8c',0)}${hill(334,'#38307a',40)}${train(286,'#e2553d','#a8303c','#ffe7ad')}<rect y="372" width="300" height="58" fill="#1d1746"/>${rail(374,'#6a5cc0')}<text x="22" y="66" font-family="Do Hyeon,sans-serif" font-size="58" fill="#ffd98a">밤차</text><text x="22" y="110" font-family="Do Hyeon,sans-serif" font-size="40" fill="#ffd98a">저녁 메뉴</text><text x="22" y="416" font-family="Noto Sans KR,sans-serif" font-size="13" fill="#ffd98a">부산행 21:40, 3호차 식당칸</text>`);
+const morn=S(`<rect width="300" height="430" fill="#ffc24d"/><circle cx="96" cy="262" r="84" fill="#fff0b8"/><circle cx="96" cy="262" r="60" fill="#e2553d"/>${[[190,150,1],[24,168,.7],[214,226,.6]].map(([x,y,k])=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 0Q-2-18 16-18Q22-38 44-32Q62-46 76-26Q98-28 96 0Z" fill="#fff"/>`).join('')}${hill(302,'#7fb069',20)}${hill(336,'#4f8f63',60)}${train(286,'#2f6fb0','#1d4a80','#fff0c8')}<rect y="372" width="300" height="58" fill="#2f6b4f"/>${rail(374,'#cfe3a8')}<text x="22" y="66" font-family="Do Hyeon,sans-serif" font-size="58" fill="#5a1b2e">첫차</text><text x="22" y="110" font-family="Do Hyeon,sans-serif" font-size="40" fill="#5a1b2e">아침 메뉴</text><text x="22" y="416" font-family="Noto Sans KR,sans-serif" font-size="13" fill="#fff4d0">서울행 05:10, 3호차 식당칸</text>`);
+const plate=(bg,cloth,food)=>{let q='';for(let i=0;i<6;i++)for(let j=0;j<8;j++)if((i+j)%2)q+=`<rect x="${i*50}" y="${j*54}" width="50" height="54" fill="${cloth}"/>`;return S(`<rect width="300" height="430" fill="${bg}"/>${q}<ellipse cx="156" cy="224" rx="116" ry="116" fill="#000" opacity=".16"/><circle cx="150" cy="215" r="114" fill="#fff"/><circle cx="150" cy="215" r="84" fill="#f4ecdf"/>${food}<g fill="#cfd6e2"><path d="M22 120h5v40h4v-40h5v40h4v-40h5v52q0 12-8 14v120h-7V186q-8-2-8-14Z"/><path d="M268 306V120q16 20 14 90h-6v96Z"/></g>`)};
+const stew=`<circle cx="150" cy="215" r="70" fill="#a8303c"/><circle cx="150" cy="215" r="70" fill="none" stroke="#7d2030" stroke-width="5"/>${[[122,190,'#e98b3c'],[176,184,'#f3c55b'],[158,236,'#e98b3c'],[116,234,'#f3c55b']].map(([x,y,c],i)=>`<rect x="${x-15}" y="${y-13}" width="30" height="26" rx="8" fill="${c}" transform="rotate(${i*25} ${x} ${y})"/>`).join('')}<path d="M144 206q16-26 34-10q-14 16-34 10M140 212q-22-14-34 0q16 14 34 0" fill="#5d9a55"/><circle cx="188" cy="224" r="7" fill="#7fb069"/><circle cx="142" cy="262" r="7" fill="#7fb069"/>`;
+const pud=`<path d="M100 252L116 184Q150 170 184 184L200 252Q150 276 100 252Z" fill="#f3c55b"/><path d="M116 184Q150 170 184 184L188 202Q178 218 170 200Q160 226 148 202Q136 220 128 200Q118 214 112 202Z" fill="#8a3b22"/><circle cx="150" cy="166" r="14" fill="#d2283d"/><path d="M150 154q4-22 20-26" stroke="#5a1b2e" stroke-width="3" fill="none"/><circle cx="145" cy="161" r="4" fill="#fff" opacity=".7"/>`;
+const egg=`<path d="M92 214C88 170 130 150 160 160C202 158 222 194 206 226C206 264 160 276 136 262C104 268 90 240 92 214Z" fill="#fff"/><circle cx="140" cy="208" r="27" fill="#ffb52e"/><circle cx="132" cy="199" r="7" fill="#fff" opacity=".7"/><path d="M178 178q24-8 36 12l-10 44q-10-26-30-30Z" fill="#c94f4b"/><path d="M184 186q18 4 22 22" stroke="#ffd0b0" stroke-width="5" fill="none"/><path d="M106 252q-20-4-18-26q22 2 18 26M118 262q-18 6-28-10q18-10 28 10" fill="#5d9a55"/>`;
+const toast=`<path d="M96 178Q84 142 128 146H176Q218 142 204 178V262Q204 270 196 270H104Q96 270 96 262Z" fill="#a8602c"/><path d="M106 178Q98 154 130 156H172Q202 154 194 178V260H106Z" fill="#f0c27a"/><path d="M124 190Q150 172 178 192Q190 220 164 236Q130 246 118 220Z" fill="#d2283d"/><rect x="138" y="196" width="30" height="24" rx="4" fill="#fff0a8" transform="rotate(-14 152 208)"/>`;
+const list=(t,rows)=>`<div class="list"><h2>${t}</h2><dl>${rows.map(([n,d,p])=>`<dt><span>${n}</span><span>${p}</span></dt><dd>${d}</dd>`).join('')}</dl></div>`;
+/* 한 쪽 책: 표지 1장 + 본문 2장. 앞면, 뒷면 순서 */
+const BOOK={A:[[night,plate('#ffd98a','#f3c063',stew)],[list('따뜻한 접시',[['터널 스튜','소고기, 단호박, 완두콩','14,000'],['차장님 오므라이스','버섯 크림, 반숙 달걀','12,000'],['선로 파스타','긴 면, 바지락, 마늘','13,000'],['간이역 국밥','무, 대파, 양지','10,000']]),plate('#7d6fd0','#6a5cc0',pud)],[list('밤참과 디저트',[['정차 푸딩','캐러멜, 체리','6,500'],['창밖 치즈','세 가지 치즈, 무화과','11,000'],['연착 코코아','마시멜로 두 개','5,500'],['종착 위스키','한 잔, 얼음 하나','9,000']]),S(`<rect width="300" height="430" fill="#ffd98a"/>${[...Array(9)].map((_,i)=>`<path d="M0 ${i*54}H300" stroke="#e2553d" stroke-width="10"/>`).join('')}`)]],
+B:[[morn,plate('#bfe0ea','#a4d0de',egg)],[list('첫차 접시',[['해돋이 달걀','반숙 두 개, 베이컨','9,000'],['승강장 토스트','딸기잼, 버터 한 조각','6,500'],['급행 주먹밥','참치, 매실, 멸치','5,000'],['완행 죽','전복, 김가루','11,000']]),plate('#f6b3a0','#ef9b86',toast)],[list('잠 깨는 음료',[['기적 소리 커피','진하게 두 샷','4,500'],['차창 밀크티','얼그레이, 우유','5,500'],['과수원 주스','사과, 당근','6,000'],['귤밭 에이드','제주 귤, 탄산','6,000']]),S(`<rect width="300" height="430" fill="#fff0b8"/>${[...Array(9)].map((_,i)=>`<path d="M0 ${i*54}H300" stroke="#2f6fb0" stroke-width="10"/>`).join('')}`)]]};
+const GAP=5,DEEP=20;
+for(const k of['A','B'])$('#'+k).innerHTML=`<div class="board" style="transform:translateZ(1px)"></div><div class="spine" style="width:${DEEP}px;transform:rotateY(-90deg)"></div>`+BOOK[k].map(([f,b],i)=>`<div class="leaf" data-k="${k}" data-i="${i}"><div class="face">${f}</div><div class="face k">${b}</div></div>`).join('');
+let side='A',at={A:0,B:0},bind=false,big=false,cur={ry:-28,rx:-6,z:1,x:0},to={...cur},base=1,raf=0;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function leaves(){document.querySelectorAll('.leaf').forEach(l=>{const k=l.dataset.k,i=+l.dataset.i,n=at[k],turned=i<n;
+  let a=turned?-172+i*3:0;if(bind)a=-(54-i*17);
+  l.style.transform=`translateZ(${DEEP-i*GAP}px) rotateY(${a}deg)`;l.inert=k!==side});
+ $('#prev').disabled=at[side]===0;$('#next').disabled=at[side]===3}
+function aim(reset){const turn=side==='B'?180:0,open=at[side]>0&&!bind;
+ if(reset){const near=Math.round((cur.ry-turn)/360)*360+turn;to.ry=near+(bind?-38:open?-10:-28);to.rx=bind?-14:-6}
+ to.x=open?(150):0;to.z=(big?1.45:1)*(bind?.76:open?.88:1);
+ $('#sa').setAttribute('aria-pressed',side==='A');$('#sb').setAttribute('aria-pressed',side==='B');$('#bind').setAttribute('aria-pressed',bind);$('#big').setAttribute('aria-pressed',big);
+ document.documentElement.style.setProperty('--bg',side==='A'?'#e2553d':'#8fd0c4');leaves();go()}
+/* 좁은 화면에서는 펼친 두 쪽 가운데가 아니라 글이 있는 오른쪽을 보여준다 */
+function tick(){raf=0;let far=false;for(const k in cur){const d=to[k]-cur[k];if(Math.abs(d)>.002){cur[k]+=d*(calm?1:.1);far=true}else cur[k]=to[k]}
+ const narrow=$('#stage').clientWidth<620,s=narrow?.16:1;
+ $('#fit').style.transform=`translateX(${cur.x*base*cur.z*s}px) scale(${base*cur.z})`;
+ $('#book').style.transform=`rotateX(${cur.rx}deg) rotateY(${cur.ry}deg)`;if(far)go()}
+const go=()=>raf||(raf=requestAnimationFrame(tick));
+const flip=d=>{bind=false;at[side]=Math.max(0,Math.min(3,at[side]+d));aim(true)};
+$('#next').onclick=()=>flip(1);$('#prev').onclick=()=>flip(-1);
+const turnTo=k=>{side=k;at[k==='A'?'B':'A']=0;bind=false;aim(true)};$('#sa').onclick=()=>turnTo('A');$('#sb').onclick=()=>turnTo('B');
+$('#bind').onclick=()=>{bind=!bind;if(bind)big=false;aim(true)};$('#big').onclick=()=>{big=!big;aim(false)};
+const st=$('#stage');let g=null,moved=0;
+st.onpointerdown=e=>{g=[e.clientX,e.clientY];moved=0};
+addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g[0],dy=e.clientY-g[1];moved+=Math.abs(dx)+Math.abs(dy);g=[e.clientX,e.clientY];to.ry+=dx*.4;to.rx=Math.max(-40,Math.min(20,to.rx-dy*.2));
+ const f=Math.cos(to.ry*Math.PI/180)>=0?'A':'B';if(f!==side){at[side]=0;side=f;aim(false)}go()});
+addEventListener('pointerup',e=>{if(g&&moved<8){const l=e.target.closest?.('.leaf');if(l&&l.dataset.k===side)flip(+l.dataset.i<at[side]?-1:1)}g=null});
+addEventListener('pointercancel',()=>g=null);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')flip(1);if(e.key==='ArrowLeft')flip(-1)});
+const ro=new ResizeObserver(()=>{const r=st.getBoundingClientRect();base=Math.min(r.width/390,r.height/510,1.5);go()});ro.observe(st);
+aim(true);
+}
+</script></body></html>
