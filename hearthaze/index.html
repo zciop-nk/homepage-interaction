@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hearthaze</title><style>*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#fff;color:#1c0f14;word-break:keep-all}nav{display:flex;justify-content:space-between;padding:18px 4vw;font-size:12px;font-family:sans-serif;letter-spacing:.15em}.hero{padding:2vh 4vw}.hero h1{font-size:clamp(64px,13vw,200px);font-weight:400;margin:0;line-height:.9}.hero img{width:100%;height:72vh;object-fit:cover;display:block}.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:#1c0f14;border-block:1px solid #1c0f14}.prod{background:#fff;padding:36px;cursor:pointer}.prod h2{font-weight:400;font-size:34px;margin:0 0 8px}.prod p{font-family:sans-serif;font-size:13px;line-height:1.7;color:#555}.prod .price{font-family:sans-serif;font-size:12px;letter-spacing:.15em}.detail{padding:8vh 4vw;background:#fdf0f6;min-height:40vh}.detail h2{font-weight:400;font-size:clamp(40px,7vw,96px);margin:0}.detail p{max-width:560px;line-height:1.8;font-family:sans-serif}</style></head><body>
+<nav><span>HEARTHAZE</span><span>SEONGSU CHOCOLATERIE</span><span>Shop&nbsp;&nbsp;Visit</span></nav>
+<header class="hero"><h1>Hearthaze</h1><img src="assets/main.webp" alt="Hearthaze chocolate package"></header>
+<div class="products" id="products"></div>
+<section class="detail"><h2 id="dName">Hazelnut Praline Truffles</h2><p id="dDesc">Roasted hazelnuts under a thin dark shell.</p></section>
+<script>
+const data=[
+['Hazelnut Praline Truffles','Roasted hazelnuts under a thin dark shell.','Net wt 120 g · ₩24,000'],
+['Brown Butter Milk Chocolate','The butter turns amber before it meets the milk chocolate. Break off one square for yourself and leave the next for whoever is sitting beside you.','Net wt 85 g · ₩14,000'],
+['Sea Salt Caramels','A thin dark shell gives way to soft caramel. The last taste is sea salt.','Net wt 108 g · ₩19,000']];
+const box=document.getElementById('products');
+data.forEach(([n,d,p])=>{const el=document.createElement('div');el.className='prod';el.innerHTML=`<h2>${n}</h2><p>${d}</p><p class="price">${p}</p>`;
+el.onclick=()=>{document.getElementById('dName').textContent=n;document.getElementById('dDesc').textContent=d+' '+p;document.querySelector('.detail').scrollIntoView({behavior:'smooth'})};box.appendChild(el)});
+</script></body></html>

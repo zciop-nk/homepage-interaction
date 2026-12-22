@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dos-à-dos Menu Book</title><style>*{box-sizing:border-box}body{margin:0;font-family:Helvetica,Arial,sans-serif;background:#fff;color:#111;word-break:keep-all}nav{display:flex;justify-content:space-between;padding:18px 4vw;font-size:11px;letter-spacing:.2em}.wrap{display:grid;grid-template-columns:320px 1fr;min-height:84vh}.side{padding:6vh 4vw}.side h1{font-size:44px;font-weight:400;margin:0 0 24px;line-height:1}.side p{font-size:13px;color:#555;line-height:1.9}.thumbs{display:flex;gap:8px;margin-bottom:32px}.thumbs button{width:52px;height:68px;border:1px solid #ddd;cursor:pointer;color:#fff;font-size:9px}.stage{display:grid;place-items:center;perspective:1400px;cursor:grab;overflow:hidden;background:#fafafa}.book{position:relative;width:min(420px,72vw);aspect-ratio:.72;transform-style:preserve-3d;transition:transform .2s}.page{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;padding:32px;backface-visibility:hidden;box-shadow:0 40px 60px rgba(0,0,0,.25)}.page h2{font-family:Georgia,serif;font-weight:400;font-size:52px;margin:0}.page p{font-size:12px;letter-spacing:.2em}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.lens{position:fixed;width:170px;height:170px;border:2px solid #111;border-radius:50%;pointer-events:none;display:none;background-repeat:no-repeat;z-index:9;box-shadow:0 20px 40px rgba(0,0,0,.25)}@media(max-width:760px){.wrap{grid-template-columns:1fr}}</style></head><body>
+<nav><span>▤ DOS-À-DOS</span><span>DRAG TO ROTATE · CLICK PAGE TO TURN</span></nav>
+<div class="wrap"><aside class="side"><div class="thumbs" id="thumbs"></div><h1 id="title">SALAD<br>MENU</h1><p id="desc">LEMON / TOMATO<br>CELERY / STRAWBERRY</p><p>Both sides are front covers. Turn the book over and dinner begins again.</p></aside>
+<div class="stage" id="stage"><div class="book" id="book"></div></div></div>
+<div class="lens" id="lens"></div>
+<script>
+const menus=[
+['SALAD MENU','#2e9e6b','LEMON / TOMATO<br>CELERY / STRAWBERRY'],
+['DINNER MENU','#d63a2f','BURRATA / BASIL<br>DUCK / CHERRY'],
+['HOT DRINKS','#c9a227','ESPRESSO / FLAT WHITE<br>JASMINE / YUJA TEA'],
+['DESSERT MENU','#ff8fc7','STRAWBERRY JUICE 7.5<br>SEOUL DESSERT CLUB']];
+const book=document.getElementById('book'),thumbs=document.getElementById('thumbs');let cur=0,ry=-18,drag=null;
+menus.forEach(([n,c],i)=>{const p=document.createElement('div');p.className='page';p.style.background=c;p.innerHTML=`<div><p>SEOUL DESSERT CLUB</p><h2>${n}</h2></div>`;p.onclick=()=>show((cur+1)%menus.length);book.appendChild(p);
+const t=document.createElement('button');t.style.background=c;t.textContent=n.split(' ')[0];t.onclick=()=>show(i);thumbs.appendChild(t)});
+function show(i){cur=i;[...book.children].forEach((p,j)=>{p.style.transform=`rotateY(${(j-i)*14}deg) translateZ(${-Math.abs(j-i)*26}px)`;p.style.zIndex=10-Math.abs(j-i)});
+document.getElementById('title').innerHTML=menus[i][0].replace(' ','<br>');document.getElementById('desc').innerHTML=menus[i][2];render()}
+function render(){book.style.transform=`rotateY(${ry}deg)`}
+const stage=document.getElementById('stage'),lens=document.getElementById('lens');
+stage.onpointerdown=e=>drag=e.clientX;addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{if(drag!==null){ry+=(e.clientX-drag)*.35;drag=e.clientX;render()}
+const r=book.getBoundingClientRect();
+if(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom){lens.style.display='block';lens.style.left=(e.clientX-85)+'px';lens.style.top=(e.clientY-85)+'px';lens.style.background=menus[cur][1]}
+else lens.style.display='none'});
+show(0);
+</script></body></html>
